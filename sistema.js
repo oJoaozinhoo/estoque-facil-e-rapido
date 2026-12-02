@@ -1,8 +1,20 @@
-const produtos = [];
-const movimentacoes = [];
+const codigos = [];
+const nomes = [];
+const quantidades = [];
+const precos = [];
+const categorias = [];
+
+const codigosMovimentacoes = [];
+const nomesMovimentacoes = [];
+const tiposMovimentacoes = [];
+const quantidadesMovimentacoes = [];
 
 //<===VERIFICA SE O NOME FOI PREENCHIDO CORRETAMENTE==>
 function validarNome(nome){
+
+  if(nome === null){
+    return false;
+  }
 
   if(nome.length === 0){
     return false;
@@ -21,12 +33,12 @@ function validarNome(nome){
 
 
 
-function cadastrarProduto(produtos, codigo, nome, quantidade, preco, categoria){
+function cadastrarProduto(codigo, nome, quantidade, preco, categoria){
 
   //percorre os produto cadastrados
-  for(let i = 0; i < produtos.length; i++){
+  for(let i = 0; i < codigos.length; i++){
 //verificar se ta cadastrando um produto com codigo que ja existe
-    if(produtos[i].codigo === codigo){
+    if(codigos[i] === codigo){
       console.log(`\nSeu código "${codigo}" ja foi cadastrado anteriormente\n`);
       return false;
     }
@@ -34,7 +46,7 @@ function cadastrarProduto(produtos, codigo, nome, quantidade, preco, categoria){
   
 //<---QUANTIDADE--->
 
-if (quantidade !== Number(quantidade) || quantidade < 0) {
+if (quantidade !== Number(quantidade) || quantidade < 0 || quantidade % 1 !== 0) {
   console.log("\nQuantidade inválida!\n");
   return false;
 }
@@ -74,43 +86,41 @@ if (categoria !== "Papelaria" && categoria !== "Escritório" && categoria !== "I
   console.log("\nCategoria válida!\n");
 }
 
-  const produto = {
-    codigo: codigo,
-    nome: nome,
-    quantidade: quantidade,
-    preco: preco,
-    categoria: categoria
-  };
-  
-  produtos.push(produto);
-  console.log("\n=== PRODUTO CADASTRADO ===\n");
-  console.log(produto);
-  console.log("\n===========================\n");
-  return true;
+codigos[codigos.length] = codigo;
+nomes[nomes.length] = nome;
+quantidades[quantidades.length] = quantidade;
+precos[precos.length] = preco;
+categorias[categorias.length] = categoria;
+
+console.log("\n=== PRODUTO CADASTRADO ===\n");
+console.log("\n===========================\n");
+return true;
 
 }
 
 
 
-function consultarProduto(produtos, codigo){
+function consultarProduto(codigo){
 
-  for (let i = 0; i < produtos.length; i++){
-    if(produtos[i].codigo === codigo){
-      return produtos[i];
+  for(let i = 0; i < codigos.length; i++){
+    if(codigos[i] === codigo){
+      return i;
     }
   }
-  return null;
+
+  return -1;
 }
 
 
 
-function editarProduto(produtos, codigo, novoNome, novaQuantidade, novoPreco){
 
-//<---PROTUDO--->
+function editarProduto(codigo, novoNome, novaQuantidade, novoPreco){
+
+//<---PRODUTO--->
   
-  let produto = consultarProduto(produtos, codigo);
+  let produto = consultarProduto(codigo);
 
-  if(produto === null){
+  if(produto === -1){
     console.log("\nProduto não encontrado.\n");
     return false;
   }
@@ -123,7 +133,7 @@ if(validarNome(novoNome) === false){
 }
 
 //<---QUANTIDADE--->
-if (novaQuantidade !== Number(novaQuantidade) || novaQuantidade < 0) {
+if (novaQuantidade !== Number(novaQuantidade) || novaQuantidade < 0 || novaQuantidade % 1 !== 0) {
   console.log("\nQuantidade inválida!\n");
   return false;
 }
@@ -135,9 +145,9 @@ if (novoPreco !== Number(novoPreco) || novoPreco < 0) {
   return false;
 }
 
-  produto.nome = novoNome;
-  produto.quantidade = novaQuantidade;
-  produto.preco = novoPreco;
+  nomes[produto] = novoNome;
+  quantidades[produto] = novaQuantidade;
+  precos[produto] = novoPreco;
 
 console.log("\n=== PRODUTO EDITADO COM SUCESSO ===\n");
 return true;
@@ -146,32 +156,35 @@ return true;
 
 
 
-function removerProduto(produtos, codigo){
 
-  let produto = consultarProduto(produtos, codigo);
+function removerProduto(codigo){
 
-  if(produto === null){
+  let produto = consultarProduto(codigo);
+
+  if(produto === -1){
     console.log("\nProduto não encontrado.\n");
     return false;
   }
 
-  let indice = -1;
-
-  for (let i = 0; i < produtos.length; i++){
-    if(produtos[i].codigo === codigo){
-    indice = i;
-    }
-  }
+  let indice = produto;
 
   //<---REMOVER ELEMENTO DO ARRAY--->
 
-  
-  for (let i = indice; i < produtos.length - 1; i++){
+  for (let i = indice; i < codigos.length - 1; i++){
 
-    produtos[i] = produtos[i + 1];
+    codigos[i] = codigos[i + 1];
+    nomes[i] = nomes[i + 1];
+    quantidades[i] = quantidades[i + 1];
+    precos[i] = precos[i + 1];
+    categorias[i] = categorias[i + 1];
 
   }
-    produtos.length--;
+
+  codigos.length--;
+  nomes.length--;
+  quantidades.length--;
+  precos.length--;
+  categorias.length--;
 
   console.log("\n=== PRODUTO REMOVIDO COM SUCESSO ===\n");
   return true;
@@ -179,140 +192,146 @@ function removerProduto(produtos, codigo){
 
 
 
-function registrarEntrada(produtos, movimentacoes, codigo, quantidade){
 
-  let produto = consultarProduto(produtos, codigo);
+function registrarEntrada(codigo, quantidade){
 
-  if(produto === null){
+  let produto = consultarProduto(codigo);
+
+  if(produto === -1){
     console.log("\nProduto não encontrado.\n");
     return false;
   }
 
   //<---QUANTIDADE--->
 
-if (quantidade !== Number(quantidade) || quantidade <= 0) {
+if (quantidade !== Number(quantidade) || quantidade <= 0 || quantidade % 1 !== 0) {
   console.log("\nQuantidade invalida!\n");
   return false;
 }else{
   console.log("\nQuantidade válida.\n");
 }
   
-  produto.quantidade += quantidade;
+  quantidades[produto] += quantidade;
 
-  const movimentacao = {
-    codigo: codigo,
-    tipo: "entrada",
-    quantidade: quantidade
-  }
+  codigosMovimentacoes[codigosMovimentacoes.length] = codigo;
+  nomesMovimentacoes[nomesMovimentacoes.length] = nomes[produto];
+  tiposMovimentacoes[tiposMovimentacoes.length] = "entrada";
+  quantidadesMovimentacoes[quantidadesMovimentacoes.length] = quantidade;
 
-  movimentacoes.push(movimentacao);
   console.log("\n=== ENTRADA REGISTRADA COM SUCESSO ===\n");
   return true;
 }
 
 
 
-function registrarSaida(produtos, movimentacoes, codigo, quantidade){
 
-  let produto = consultarProduto(produtos, codigo);
+function registrarSaida(codigo, quantidade){
 
-    if(produto === null){
+  let produto = consultarProduto(codigo);
+
+    if(produto === -1){
     console.log("\nProduto não encontrado.\n");
     return false;
   }
 
     //<---QUANTIDADE--->
 
-if (quantidade !== Number(quantidade) || quantidade <= 0) {
+if (quantidade !== Number(quantidade) || quantidade <= 0 || quantidade % 1 !== 0) {
   console.log("\nQuantidade inválida!\n");
   return false;
 }
 
-  if(quantidade > produto.quantidade){
+  if(quantidade > quantidades[produto]){
     console.log("\nEstoque insuficiente!\n");
     return false;
   }else{
     console.log("\nQuantidade disponível no estoque.\n");
   }
 
-  produto.quantidade -= quantidade;
+  quantidades[produto] -= quantidade;
 
-  const movimentacao = {
-    codigo: codigo,
-    tipo: "saida",
-    quantidade: quantidade
-  }
+  codigosMovimentacoes[codigosMovimentacoes.length] = codigo;
+  nomesMovimentacoes[nomesMovimentacoes.length] = nomes[produto];
+  tiposMovimentacoes[tiposMovimentacoes.length] = "saida";
+  quantidadesMovimentacoes[quantidadesMovimentacoes.length] = quantidade;
 
-  movimentacoes.push(movimentacao);
   console.log("\n=== SAÍDA REGISTRADA COM SUCESSO ===\n");
   return true;
   
 }
 
 
+
 //<---CONSULTA DE ENTRADA E SAIDA--->
-function consultarMovimentacoes(movimentacoes, codigo){
+
+function consultarMovimentacoes(codigo){
   
-  let resultado = [];
   let encontrou = false;
   
-  for(let i = 0; i < movimentacoes.length; i++){
-    if(movimentacoes[i].codigo === codigo){
+  for(let i = 0; i < codigosMovimentacoes.length; i++){
+    if(codigosMovimentacoes[i] === codigo){
       
       console.log("\n=== MOVIMENTAÇÃO ===\n");
-      console.log(movimentacoes[i]);
+      console.log("Código: " + codigosMovimentacoes[i]);
+      console.log("Produto: " + nomesMovimentacoes[i]);
+      console.log("Tipo: " + tiposMovimentacoes[i]);
+      console.log("Quantidade: " + quantidadesMovimentacoes[i]);
       console.log("\n====================\n");
       
       encontrou = true;
-      resultado.push(movimentacoes[i]);
     }
   }
+
       if(encontrou === false){
       console.log("\nNenhuma movimentacao encontrada.\n");
     }
-  return resultado;
+
 }
 
 
+
 //<---RELATORIO--->
-function gerarRelatorio(produtos){
+
+function gerarRelatorio(){
   
   let totalInformatica = 0;
   let totalEscritorio = 0;
   let totalPapelaria = 0
   let maiorEstoque = 0;
-  let maiorProdutoEstoque = null;
+  let maiorProdutoEstoque = "";
   let totalUnidades = 0;
   let valorTotal = 0;
   let valorMedioPorProduto = 0;
     
-  for (let i = 0; i < produtos.length; i++){
-    totalUnidades += produtos[i].quantidade;
-    valorTotal += (produtos[i].quantidade * produtos[i].preco );
+  for (let i = 0; i < codigos.length; i++){
+    totalUnidades += quantidades[i];
+    valorTotal += (quantidades[i] * precos[i]);
 
-    if (produtos[i].categoria === "Papelaria"){
+    if (categorias[i] === "Papelaria"){
     totalPapelaria += 1;
-  }else if (produtos[i].categoria === "Escritório"){
+  }else if (categorias[i] === "Escritório"){
       totalEscritorio += 1;
-    }else if (produtos[i].categoria === "Informática") {
+    }else if (categorias[i] === "Informática") {
       totalInformatica += 1;
     }
 }
 
 
-  if (produtos.length > 0) {
-  valorMedioPorProduto = valorTotal / produtos.length;
+if (codigos.length > 0) {
+  valorMedioPorProduto = valorTotal / codigos.length;
+  maiorEstoque = quantidades[0];
+  maiorProdutoEstoque = nomes[0];
 
-  maiorEstoque = produtos[0].quantidade;
-  maiorProdutoEstoque = produtos[0];
-
-    for(let i = 1; i < produtos.length; i++){
-      if (produtos[i].quantidade > maiorEstoque) {
-        maiorEstoque = produtos[i].quantidade;
-        maiorProdutoEstoque = produtos[i];
-      }
+  for(let i = 1; i < codigos.length; i++){
+    if (quantidades[i] > maiorEstoque) {
+      maiorEstoque = quantidades[i];
+      maiorProdutoEstoque = nomes[i];
     }
   }
+
+}else{
+  console.log("\nNão existem produtos cadastrados no estoque.\n");
+}
   
   console.log("\n========== RELATÓRIO DO ESTOQUE ==========\n");
   console.log("\n--- PRODUTOS POR CATEGORIA ---");
@@ -321,31 +340,28 @@ function gerarRelatorio(produtos){
   console.log(`Total de produtos de Papelaria: ${totalPapelaria}`);
   console.log("\n--- RESUMO GERAL ---");
 
-  if (maiorProdutoEstoque !== null) {
-  console.log(`Produto com maior estoque: ${maiorProdutoEstoque.nome} (${maiorEstoque} unidades)`);
+  if (codigos.length > 0) {
+  console.log(`Produto com maior estoque: ${maiorProdutoEstoque} (${maiorEstoque} unidades)`);
   }
   
-  console.log(`Total de produtos cadastrados: ${produtos.length}`);
+  console.log(`Total de produtos cadastrados: ${codigos.length}`);
   console.log(`Total de unidades em estoque: ${totalUnidades}`);
   console.log("\n--- VALORES DO ESTOQUE ---");
   console.log(`Valor total do estoque: R$ ${valorTotal.toFixed(2)}`);
+  
+if (codigos.length > 0) {
   console.log(`Valor médio por produto: R$ ${valorMedioPorProduto.toFixed(2)}`);
+}else{
+  console.log("Valor médio por produto: Não disponível.");
+}
+  
   console.log("\n==========================================\n");
 
-    return {
-
-    totalUnidades: totalUnidades,
-    valorTotal: valorTotal,
-    valorMedioPorProduto: valorMedioPorProduto,
-    maiorProdutoEstoque: maiorProdutoEstoque,
-    totalPapelaria: totalPapelaria,
-    totalEscritorio: totalEscritorio,
-    totalInformatica: totalInformatica,
-  }
 }
 
 
 //<---MENU--->
+
 let opcao = -1;
 
 while(opcao !== 0){
@@ -378,39 +394,38 @@ while(opcao !== 0){
       let quantidade = Number(prompt("Digite a quantidade inicial: "));
       let preco = Number(prompt("Digite o preço do produto: "));
 
-  console.log("\n=== CATEGORIAS DISPONÍVEIS ===");
-  console.log("1 - Papelaria");
-  console.log("2 - Escritório");
-  console.log("3 - Informática");
+      console.log("\n=== CATEGORIAS DISPONÍVEIS ===");
+      console.log("1 - Papelaria");
+      console.log("2 - Escritório");
+      console.log("3 - Informática");
       
-    let categoria;
-    let opcaoCategoria;
+      let categoria;
+      let opcaoCategoria;
 
-    do {
-      opcaoCategoria = Number(prompt("Escolha uma categoria: "));
+      do {
+        opcaoCategoria = Number(prompt("Escolha uma categoria: "));
 
-  switch (opcaoCategoria) {
-    case 1:
-      categoria = "Papelaria";
-      break;
-    case 2:
-      categoria = "Escritório";
-      break;
-    case 3:
-      categoria = "Informática";
-      break;
-    default:
-      console.log("\nCategoria inválida!\n");
-      break;
-  }
-    } while (opcaoCategoria !== 1 && opcaoCategoria !== 2 && opcaoCategoria !== 3);
+        switch (opcaoCategoria) {
+          case 1:
+            categoria = "Papelaria";
+            break;
+          case 2:
+            categoria = "Escritório";
+            break;
+          case 3:
+            categoria = "Informática";
+            break;
+          default:
+            console.log("\nCategoria inválida!\n");
+            break;
+        }
+      } while (opcaoCategoria !== 1 && opcaoCategoria !== 2 && opcaoCategoria !== 3);
 
-      
       if (categoria !== undefined) {
-    console.log("");
-    cadastrarProduto(produtos, codigo, nome, quantidade, preco, categoria);
-    console.log("");
-}
+        console.log("");
+        cadastrarProduto(codigo, nome, quantidade, preco, categoria);
+        console.log("");
+      }
       
       break;
     }
@@ -418,18 +433,18 @@ while(opcao !== 0){
     case 2: {
       let codigoConsulta = Number(prompt("Digite o código do produto: "));
 
-      let produto = consultarProduto(produtos, codigoConsulta);
+      let produto = consultarProduto(codigoConsulta);
 
-      if (produto === null) {
+      if (produto === -1) {
         console.log("\nProduto não encontrado.\n");
       } else {
-      console.log("\n=== DADOS DO PRODUTO ===\n");
-      console.log("Código:", produto.codigo);
-      console.log("Nome:", produto.nome);
-      console.log("Quantidade:", produto.quantidade,"Unidades");
-      console.log("Preço: R$", produto.preco);
-      console.log("Categoria:", produto.categoria);
-      console.log("\n========================\n");
+        console.log("\n=== DADOS DO PRODUTO ===\n");
+        console.log("Código:", codigos[produto]);
+        console.log("Nome:", nomes[produto]);
+        console.log("Quantidade:", quantidades[produto], "Unidades");
+        console.log("Preço: R$", precos[produto]);
+        console.log("Categoria:", categorias[produto]);
+        console.log("\n========================\n");
       }     
       break;
     }
@@ -440,15 +455,15 @@ while(opcao !== 0){
       let novaQuantidade = Number(prompt("Digite a nova quantidade: "));
       let novoPreco = Number(prompt("Digite o novo preço: "));
 
-      editarProduto(produtos, codigoEdicao, novoNome, novaQuantidade, novoPreco);
+      editarProduto(codigoEdicao, novoNome, novaQuantidade, novoPreco);
 
       break;
     }
 
     case 4: {
-  let codigoRemocao = Number(prompt("Digite o código do produto que deseja remover: "));
+      let codigoRemocao = Number(prompt("Digite o código do produto que deseja remover: "));
       
-      removerProduto(produtos, codigoRemocao);
+      removerProduto(codigoRemocao);
 
       break;
     }
@@ -457,7 +472,7 @@ while(opcao !== 0){
       let codigoEntrada = Number(prompt("Digite o código do produto: "));
       let quantidadeEntrada = Number(prompt("Digite a quantidade de entrada: "));
 
-      registrarEntrada(produtos, movimentacoes, codigoEntrada, quantidadeEntrada);
+      registrarEntrada(codigoEntrada, quantidadeEntrada);
 
       break;
     }
@@ -466,23 +481,24 @@ while(opcao !== 0){
       let codigoSaida = Number(prompt("Digite o código do produto: "));
       let quantidadeSaida = Number(prompt("Digite a quantidade de saída: "));
 
-      registrarSaida(produtos, movimentacoes, codigoSaida, quantidadeSaida);
+      registrarSaida(codigoSaida, quantidadeSaida);
 
       break;
     }
 
     case 7: {
-  let codigoMovimentacao = Number(prompt("Digite o código do produto: "));
+      let codigoMovimentacao = Number(prompt("Digite o código do produto: "));
 
-      consultarMovimentacoes(movimentacoes, codigoMovimentacao);
+      consultarMovimentacoes(codigoMovimentacao);
 
       break;
     }
 
     case 8: {
-  gerarRelatorio(produtos);
-  break;
-}
+      gerarRelatorio();
+      break;
+    }
+
     default:
       console.log("\nOpção inválida! Tente novamente.\n");
       break;
